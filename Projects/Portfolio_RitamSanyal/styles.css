@@ -307,7 +307,8 @@ h2::after {
 }
 
 .certificates-track:hover,
-.certificates-track:active {
+.certificates-track:active,
+.certificates-track.paused {
   animation-play-state: paused;
 }
 
@@ -321,6 +322,14 @@ h2::after {
   text-align: center;
   gap: 15px;
   cursor: pointer;
+}
+
+.certificate-card:focus-visible,
+.edu-view-btn:focus-visible,
+.filter-btn:focus-visible,
+.btn:focus-visible {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 4px;
 }
 
 .cert-icon {
@@ -543,14 +552,14 @@ h2::after {
   box-shadow: 0 0 20px rgba(56, 189, 248, 0.35);
 }
 
-/* Reveal Animation */
-.reveal {
+/* Reveal Animation (hidden only when JS has marked the page; see js-enabled.js) */
+.js .reveal {
   opacity: 0;
   transform: translateY(30px);
   transition: all 0.8s ease-out;
 }
 
-.reveal.active {
+.js .reveal.active {
   opacity: 1;
   transform: translateY(0);
 }
@@ -799,6 +808,19 @@ h2::after {
   padding-bottom: 10px;
 }
 
+.pdf-open-link {
+  margin-left: auto;
+  margin-right: 20px;
+  font-size: 0.85rem;
+  color: var(--accent-color);
+  text-decoration: none;
+}
+
+.pdf-open-link:hover,
+.pdf-open-link:focus-visible {
+  text-decoration: underline;
+}
+
 .modal-header h3 {
   color: var(--accent-color);
   margin: 0;
@@ -814,6 +836,10 @@ h2::after {
 
 .close-modal {
   position: static;
+  background: none;
+  border: 0;
+  padding: 0;
+  font-family: inherit;
   color: var(--text-secondary);
   font-size: 28px;
   font-weight: bold;
@@ -1032,4 +1058,24 @@ h2::after {
 /* Security Helper Classes */
 .hidden-field {
   display: none !important;
+}
+
+/* Respect reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .js .reveal,
+  .js .reveal.active {
+    transition: none;
+    transform: none;
+    opacity: 1;
+  }
+
+  .certificates-track,
+  .profile-img,
+  .glowing-orb {
+    animation: none;
+  }
 }

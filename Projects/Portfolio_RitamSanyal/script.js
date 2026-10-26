@@ -81,8 +81,21 @@ document.addEventListener("DOMContentLoaded", () => {
         for (let i = 0; i < 3; i++) {
             cards.forEach((card) => {
                 const clone = card.cloneNode(true);
+                // Clones are visual duplicates: hide from assistive tech and keyboard focus
+                clone.setAttribute("aria-hidden", "true");
+                clone.setAttribute("tabindex", "-1");
                 certificatesTrack.appendChild(clone);
             });
+        }
+
+        // Pause the marquee while a finger is on it so the track doesn't move under the user
+        const certWrapper = document.querySelector(".certificates-wrapper");
+        if (certWrapper) {
+            const pauseTrack = () => certificatesTrack.classList.add("paused");
+            const resumeTrack = () => certificatesTrack.classList.remove("paused");
+            certWrapper.addEventListener("touchstart", pauseTrack, { passive: true });
+            certWrapper.addEventListener("touchend", resumeTrack);
+            certWrapper.addEventListener("touchcancel", resumeTrack);
         }
     }
 
@@ -92,9 +105,15 @@ document.addEventListener("DOMContentLoaded", () => {
     const closeModal = document.querySelector(".close-modal");
     const modalLoader = document.getElementById("modal-loader");
 
+    let lastModalTrigger = null;
+
     function closeCertModal() {
         if (!modal) return;
         modal.classList.remove("active");
+        if (lastModalTrigger && document.body.contains(lastModalTrigger)) {
+            lastModalTrigger.focus();
+        }
+        lastModalTrigger = null;
         setTimeout(() => {
             if (!modal.classList.contains("active")) {
                 modal.style.display = "none";
@@ -148,10 +167,14 @@ document.addEventListener("DOMContentLoaded", () => {
                         navigator.userAgent,
                     ) || window.innerWidth < 768;
                 if (isMobile) {
-                    const newWin = window.open(cleanPath, "_blank", "noopener,noreferrer");
-                    if (newWin) newWin.opener = null;
+                    window.open(cleanPath, "_blank", "noopener,noreferrer");
                     return;
                 }
+
+                // Remember the trigger so focus can return to it on close
+                lastModalTrigger = trigger;
+                const openLink = document.getElementById("pdf-open-link");
+                if (openLink) openLink.setAttribute("href", cleanPath);
 
                 // Show loader, hide iframe initially for transition
                 if (modalLoader) modalLoader.style.display = "flex";
@@ -164,6 +187,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 setTimeout(() => {
                     modal.classList.add("active");
                 }, 10);
+                if (closeModal) closeModal.focus();
 
                 document.body.style.overflow = "hidden"; // Prevent background scroll
             }
@@ -182,6 +206,19 @@ document.addEventListener("DOMContentLoaded", () => {
     document.addEventListener("keydown", (e) => {
         if (e.key === "Escape" && modal && modal.classList.contains("active")) {
             closeCertModal();
+        }
+
+        // Certificate cards are role="button": Enter/Space activate them like a click
+        if ((e.key === "Enter" || e.key === " ") && e.target.matches && e.target.matches(".certificate-card[data-pdf]")) {
+            e.preventDefault();
+            e.target.click();
+        }
+    });
+
+    // Keep keyboard focus inside the open certificate dialog
+    document.addEventListener("focusin", (e) => {
+        if (modal && modal.classList.contains("active") && !modal.contains(e.target) && closeModal) {
+            closeModal.focus();
         }
     });
 

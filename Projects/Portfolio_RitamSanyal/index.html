@@ -18,6 +18,8 @@
         integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw=="
         crossorigin="anonymous" referrerpolicy="no-referrer" />
     <link rel="stylesheet" href="styles.css" />
+    <!-- Marks JS as available before first paint so scroll-reveal content stays visible without JS -->
+    <script src="js-enabled.js"></script>
 </head>
 
 <body>
@@ -206,7 +208,7 @@
         <h2>Certificates</h2>
         <div class="certificates-wrapper">
             <div class="certificates-track">
-                <div class="card certificate-card" data-pdf="assets/Coursera_U2K3EQYKEGRJ.pdf">
+                <div class="card certificate-card" data-pdf="assets/Coursera_U2K3EQYKEGRJ.pdf" role="button" tabindex="0" aria-label="Open Data Structures certificate">
                     <i class="fas fa-award cert-icon"></i>
                     <div class="cert-info">
                         <h3>Data Structures</h3>
@@ -214,7 +216,7 @@
                     </div>
                 </div>
 
-                <div class="card certificate-card" data-pdf="assets/Coursera_AY9FSYNLZ2HT(SQL).pdf">
+                <div class="card certificate-card" data-pdf="assets/Coursera_AY9FSYNLZ2HT(SQL).pdf" role="button" tabindex="0" aria-label="Open SQL certificate">
                     <i class="fas fa-award cert-icon"></i>
                     <div class="cert-info">
                         <h3>SQL</h3>
@@ -222,7 +224,7 @@
                     </div>
                 </div>
 
-                <div class="card certificate-card" data-pdf="assets/Coursera_YC4UKA4JTCAN.pdf">
+                <div class="card certificate-card" data-pdf="assets/Coursera_YC4UKA4JTCAN.pdf" role="button" tabindex="0" aria-label="Open Java Programming certificate">
                     <i class="fas fa-award cert-icon"></i>
                     <div class="cert-info">
                         <h3>Java Programming</h3>
@@ -230,7 +232,7 @@
                     </div>
                 </div>
 
-                <div class="card certificate-card" data-pdf="assets/EISystems_Internship_Certificate.pdf">
+                <div class="card certificate-card" data-pdf="assets/EISystems_Internship_Certificate.pdf" role="button" tabindex="0" aria-label="Open Internship Certificate certificate">
                     <i class="fas fa-award cert-icon"></i>
                     <div class="cert-info">
                         <h3>Internship Certificate</h3>
@@ -238,7 +240,7 @@
                     </div>
                 </div>
 
-                <div class="card certificate-card" data-pdf="assets/BlockStars_Experience_letter_Ritam.pdf">
+                <div class="card certificate-card" data-pdf="assets/BlockStars_Experience_letter_Ritam.pdf" role="button" tabindex="0" aria-label="Open Experience Letter certificate">
                     <i class="fas fa-award cert-icon"></i>
                     <div class="cert-info">
                         <h3>Experience Letter</h3>
@@ -250,11 +252,12 @@
     </section>
 
     <!-- Certificate Modal Viewer -->
-    <div id="cert-modal" class="modal">
+    <div id="cert-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="cert-modal-title">
         <div class="modal-content">
             <div class="modal-header">
-                <h3>Certificate Viewer</h3>
-                <span class="close-modal">&times;</span>
+                <h3 id="cert-modal-title">Certificate Viewer</h3>
+                <a id="pdf-open-link" class="pdf-open-link" href="#" target="_blank" rel="noopener noreferrer">Open in new tab</a>
+                <button type="button" class="close-modal" aria-label="Close certificate viewer">&times;</button>
             </div>
             <div class="modal-body">
                 <div id="modal-loader" class="modal-loader">
