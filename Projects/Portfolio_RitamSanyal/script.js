@@ -235,21 +235,52 @@ document.addEventListener("DOMContentLoaded", () => {
     const navMenu = document.getElementById("nav-menu");
 
     if (hamburgerToggle && navMenu) {
+        // Saved body overflow so restoring it does not clobber other locks
+        let savedBodyOverflow = null;
+
+        function setMenuOpen(open) {
+            if (open) {
+                if (savedBodyOverflow === null) savedBodyOverflow = document.body.style.overflow;
+                document.body.style.overflow = "hidden"; // Lock background scroll
+            } else if (savedBodyOverflow !== null) {
+                document.body.style.overflow = savedBodyOverflow;
+                savedBodyOverflow = null;
+            }
+            navMenu.inert = !open; // Closed links must not be keyboard-reachable
+            hamburgerToggle.classList.toggle("active", open);
+            navMenu.classList.toggle("active", open);
+            hamburgerToggle.setAttribute("aria-expanded", String(open));
+        }
+
+        // Start closed: inert while the off-canvas menu is hidden
+        setMenuOpen(false);
+
         hamburgerToggle.addEventListener("click", () => {
-            const isActive = hamburgerToggle.classList.toggle("active");
-            navMenu.classList.toggle("active");
-            hamburgerToggle.setAttribute("aria-expanded", isActive);
+            setMenuOpen(!navMenu.classList.contains("active"));
         });
 
         // Close mobile menu when links are clicked
         const mobileLinks = navMenu.querySelectorAll("a");
         mobileLinks.forEach((link) => {
-            link.addEventListener("click", () => {
-                hamburgerToggle.classList.remove("active");
-                navMenu.classList.remove("active");
-                hamburgerToggle.setAttribute("aria-expanded", "false");
-            });
+            link.addEventListener("click", () => setMenuOpen(false));
         });
+
+        // Close mobile menu on Escape
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape" && navMenu.classList.contains("active")) {
+                setMenuOpen(false);
+            }
+        });
+
+        // Re-sync on every breakpoint crossing (both directions). Desktop: nav always
+        // reachable, no lock. Mobile: menu closed, links inert until opened.
+        const desktopMq = window.matchMedia("(min-width: 769px)");
+        const syncToViewport = () => {
+            setMenuOpen(false);
+            navMenu.inert = !desktopMq.matches;
+        };
+        desktopMq.addEventListener("change", syncToViewport);
+        syncToViewport();
     }
 
     // 8. Typing Subtitle Effect
